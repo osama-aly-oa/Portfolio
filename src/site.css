@@ -3563,21 +3563,6 @@ dialog:has(.dt) {
     box-shadow: calc(var(--dx, 0px) * -0.5) calc(23px - var(--dy, 0px) * 0.5)
       49px #0005;
   }
-  #stage[data-dvld]::before {
-    padding: 3px;
-    background: radial-gradient(
-      ellipse 59% 76% at var(--rimX, 50%) var(--rimY, 50%),
-      #62e7ff,
-      #009dff 29%,
-      #1265f0 62%,
-      #2354d5
-    );
-  }
-  #stage[data-dvld][data-lit] {
-    box-shadow:
-      0 0 14px #168aff66,
-      calc(var(--dx, 0px) * -0.5) calc(23px - var(--dy, 0px) * 0.5) 49px #0005;
-  }
   #stage::before,
   #stage::after {
     content: "";

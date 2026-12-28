@@ -38,7 +38,7 @@ const stage = q("#stage"),
   });
   reduce.addEventListener("change", syncRobot);
 })();
-const edges = ["#ff6f6f", "#b491ff", "#1265f0", "#ff8f41", "#bae25e"];
+const edges = ["#ff6f6f", "#b491ff", "#658eaf", "#ff8f41", "#bae25e"];
 const colors = [
   [157, 49, 58],
   [134, 93, 191],
@@ -121,7 +121,6 @@ function draw() {
         ")"
       : "none";
   }
-  stage.toggleAttribute("data-dvld", current === 2);
   if (stage.style.getPropertyValue("--edge") !== edges[current])
     stage.style.setProperty("--edge", edges[current]);
   const rgb = colors[k].map((v, i) =>
