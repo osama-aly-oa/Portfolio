@@ -38,6 +38,7 @@ const stage = q("#stage"),
   });
   reduce.addEventListener("change", syncRobot);
 })();
+const edges = ["#ff6f6f", "#b491ff", "#1265f0", "#ff8f41", "#bae25e"];
 const colors = [
   [157, 49, 58],
   [134, 93, 191],
@@ -120,6 +121,9 @@ function draw() {
         ")"
       : "none";
   }
+  stage.toggleAttribute("data-dvld", current === 2);
+  if (stage.style.getPropertyValue("--edge") !== edges[current])
+    stage.style.setProperty("--edge", edges[current]);
   const rgb = colors[k].map((v, i) =>
     Math.round(v + (colors[k + 1][i] - v) * p),
   );
@@ -139,30 +143,73 @@ window.onresize = measure;
 for (const ev of ["wheel", "touchstart", "keydown"])
   window.addEventListener(ev, stop, { passive: true });
 measure();
-function tilt(x: number, y: number) {
-  for (const [key, v] of Object.entries({
-    rx: -y * 8 + "deg",
-    ry: x * 10 + "deg",
-    px: (x + 0.5) * 100 + "%",
-    py: (y + 0.5) * 100 + "%",
-    dx: x * 26 + "px",
-    dy: y * 24 + "px",
+let x = 0,
+  y = 0,
+  targetX = 0,
+  targetY = 0,
+  frame = 0,
+  previous = 0;
+function renderTilt() {
+  const dx = x * 1.12,
+    dy = y * 1.12;
+  for (const [key, value] of Object.entries({
+    rx: -dy * 8 + "deg",
+    ry: dx * 10 + "deg",
+    dx: dx * 26 + "px",
+    dy: dy * 24 + "px",
+    lift: String(1 + Math.hypot(x, y) * 0.0095),
+    glowX: 50 + x * 94 + "%",
+    glowY: 50 + y * 92 + "%",
+    rimX: 50 + x * 115 + "%",
+    rimY: 50 + y * 115 + "%",
   }))
-    stage.style.setProperty("--" + key, v);
+    stage.style.setProperty("--" + key, value);
 }
-function reset() {
-  tilt(0, 0);
+function animateTilt(now: number) {
+  const elapsed = clamp((now - previous) / 40) * 40;
+  previous = now;
+  const step =
+    1 - Math.exp(-elapsed / (stage.hasAttribute("data-lit") ? 86 : 100));
+  x += (targetX - x) * step;
+  y += (targetY - y) * step;
+  const done = Math.abs(x - targetX) + Math.abs(y - targetY) < 0.001;
+  if (done) {
+    x = targetX;
+    y = targetY;
+  }
+  renderTilt();
+  frame = done ? 0 : requestAnimationFrame(animateTilt);
+}
+function aim(a: number, b: number) {
+  targetX = a;
+  targetY = b;
+  if (!frame) {
+    previous = performance.now();
+    frame = requestAnimationFrame(animateTilt);
+  }
+}
+function resetTilt() {
+  stage.removeAttribute("data-lit");
+  aim(0, 0);
 }
 stage.onpointermove = (e) => {
-  if (reduce.matches || e.pointerType === "touch") return;
-  let r = stage.getBoundingClientRect();
-  tilt(
+  if (reduce.matches || e.pointerType !== "mouse") return;
+  const r = stage.getBoundingClientRect();
+  stage.toggleAttribute("data-lit", true);
+  aim(
     clamp((e.clientX - r.left) / r.width) - 0.5,
     clamp((e.clientY - r.top) / r.height) - 0.5,
   );
 };
-stage.onpointerleave = reset;
-stage.onpointercancel = reset;
+stage.onpointerleave = stage.onpointercancel = resetTilt;
+window.addEventListener("blur", resetTilt);
+reduce.addEventListener("change", () => {
+  stage.removeAttribute("data-lit");
+  cancelAnimationFrame(frame);
+  frame = x = y = targetX = targetY = 0;
+  renderTilt();
+});
+
 const navLinks = [
   ...document.querySelectorAll<HTMLAnchorElement>('nav a[href^="#"]'),
 ];

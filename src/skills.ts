@@ -2,6 +2,7 @@ import { q, reduce } from "./dom";
 export function initSkills() {
   const filter = q("#filter"),
     groups = q("#groups");
+  initFilterRail(filter);
   const skillButtons = Array.from(
     groups.querySelectorAll<HTMLButtonElement>(".skill"),
   );
@@ -126,4 +127,61 @@ export function initSkills() {
     (b, i) => (b.onclick = () => select(i)),
   );
   select(0);
+}
+
+function initFilterRail(rail: HTMLElement) {
+  for (const tab of Array.from(rail.children)) {
+    const revealTab = () => {
+      if (rail.scrollWidth <= rail.clientWidth) return;
+      const bounds = tab.getBoundingClientRect(),
+        area = rail.getBoundingClientRect();
+      if (bounds.left < area.left + 14 || bounds.right > area.right - 14)
+        rail.scrollBy({
+          left: bounds.left - area.left - 4,
+          behavior: reduce.matches ? "instant" : "smooth",
+        });
+    };
+    tab.addEventListener("click", revealTab);
+    tab.addEventListener("focus", () => {
+      if (tab.matches(":focus-visible")) revealTab();
+    });
+  }
+  const shell = document.createElement("div");
+  shell.className = "railShell";
+  rail.before(shell);
+  shell.append(rail);
+  const more = document.createElement("button");
+  more.className = "browseSkills";
+  more.type = "button";
+  more.setAttribute("aria-controls", "filter");
+  more.innerHTML =
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+  shell.append(more);
+  function railState() {
+    const end = rail.scrollWidth - rail.scrollLeft - rail.clientWidth < 3;
+    rail.classList.toggle("atEnd", end);
+    more.setAttribute(
+      "aria-label",
+      end ? "Back to first skill filter" : "Show more skill filters",
+    );
+  }
+  rail.addEventListener("scroll", railState, { passive: true });
+  window.addEventListener("resize", railState);
+  railState();
+  more.onclick = () => {
+    const bounds = rail.getBoundingClientRect();
+    const next = [...rail.children].find(
+      (el) => el.getBoundingClientRect().right > bounds.right - 3,
+    );
+    rail.scrollTo({
+      left:
+        next && !rail.classList.contains("atEnd")
+          ? rail.scrollLeft +
+            next.getBoundingClientRect().left -
+            bounds.left -
+            4
+          : 0,
+      behavior: reduce.matches ? "instant" : "smooth",
+    });
+  };
 }
