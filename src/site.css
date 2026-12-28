@@ -3663,3 +3663,59 @@ dialog:has(.dt) {
     display: none;
   }
 }
+
+/* Only the vertical scrollbar inside project details. */
+@media (forced-colors: none) and (min-height: 101px) {
+  dialog[aria-labelledby="project"]:has(> .detailsRail) {
+    scrollbar-width: none;
+  }
+  dialog[aria-labelledby="project"]:has(> .detailsRail)::-webkit-scrollbar {
+    display: none;
+  }
+}
+dialog > .detailsRail {
+  position: fixed;
+  z-index: 5;
+  width: 20px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+dialog > .detailsRail::before,
+dialog > .detailsRail span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 16px;
+}
+dialog > .detailsRail::before {
+  content: "";
+  inset-block: 0;
+  width: 1px;
+  background: #e5b99330;
+}
+dialog > .detailsRail span {
+  width: 4px;
+  background: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog > .detailsRail span {
+    transition:
+      background-color 0.2s,
+      width 0.2s;
+  }
+}
+@media (max-width: 600px) {
+  dialog > .detailsRail span {
+    width: 3px;
+  }
+}
+dialog > .detailsRail:is(:hover, :active) span {
+  width: 6px;
+  background: #f6d4b7;
+}
+@media (forced-colors: active), (max-height: 100px) {
+  dialog > .detailsRail {
+    display: none;
+  }
+}

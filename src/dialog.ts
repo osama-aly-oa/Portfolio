@@ -162,6 +162,7 @@ export function initDialogs(stop: () => void) {
       q(".options").remove();
       q(".viewer").replaceChildren(poster);
     }
+    attachDetailsScrollbar();
     stop();
   };
   dlg.onclick = (e) => {
@@ -176,4 +177,69 @@ export function initDialogs(stop: () => void) {
         dlg.close();
     }
   };
+}
+
+// Keep native wheel, keyboard and touch scrolling on the dialog.
+function attachDetailsScrollbar() {
+  const rail = document.createElement("div");
+  rail.className = "detailsRail";
+  rail.setAttribute("aria-hidden", "true");
+  const thumb = document.createElement("span");
+  rail.append(thumb);
+  dlg.append(rail);
+  let travel = 0,
+    range = 0;
+  let drag: { id: number; y: number; top: number } | null = null;
+  function update() {
+    const position = Math.min(1, Math.max(0, dlg.scrollTop / (range || 1)));
+    thumb.style.top = position * travel + "px";
+  }
+  function layout() {
+    if (!dlg.open) return;
+    const rect = dlg.getBoundingClientRect();
+    const height = rect.height - 44;
+    range = dlg.scrollHeight - dlg.clientHeight;
+    rail.hidden = range <= 0 || height <= 38;
+    if (rail.hidden) return;
+    const length = Math.max(38, (height * dlg.clientHeight) / dlg.scrollHeight);
+    travel = height - length;
+    rail.style.top = rect.top + 22 + "px";
+    rail.style.left = rect.right - (innerWidth <= 600 ? 17 : 22) + "px";
+    rail.style.height = height + "px";
+    thumb.style.height = length + "px";
+    update();
+  }
+  rail.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    rail.setPointerCapture(e.pointerId);
+    const bounds = thumb.getBoundingClientRect();
+    if (e.clientY < bounds.top || e.clientY > bounds.bottom)
+      dlg.scrollTop +=
+        (e.clientY < bounds.top ? -1 : 1) * dlg.clientHeight * 0.8;
+    drag = { id: e.pointerId, y: e.clientY, top: dlg.scrollTop };
+  };
+  rail.onpointermove = (e) => {
+    if (drag && drag.id === e.pointerId && travel > 0)
+      dlg.scrollTop = drag.top + ((e.clientY - drag.y) * range) / travel;
+  };
+  rail.onlostpointercapture = () => {
+    drag = null;
+  };
+  const observer = new ResizeObserver(layout);
+  observer.observe(dlg);
+  for (const child of dlg.children) if (child !== rail) observer.observe(child);
+  dlg.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", layout);
+  dlg.addEventListener(
+    "close",
+    () => {
+      observer.disconnect();
+      window.removeEventListener("resize", layout);
+      dlg.removeEventListener("scroll", update);
+      rail.remove();
+    },
+    { once: true },
+  );
+  layout();
 }
