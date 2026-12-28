@@ -78,7 +78,12 @@ function draw() {
   let t = clamp(
     (scrollY - targets[k]) / Math.max(1, targets[k + 1] - targets[k]),
   );
-  let p = ease(clamp((t - 0.23) / 0.54));
+  // Spread the reveal over more of the mobile swipe, keeping the midpoint fixed.
+  const progress =
+    innerWidth <= 800 && innerHeight > 500
+      ? (t - 0.12) / 0.76
+      : (t - 0.23) / 0.54;
+  let p = ease(clamp(progress));
   if (reduce.matches) p = +(p >= 0.5);
   current = k + +(p >= 0.5);
   for (let j = 0; j < 5; j++) {
