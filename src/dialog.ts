@@ -1,4 +1,4 @@
-import { q } from "./dom";
+import { q, reduce } from "./dom";
 const dlg = q<HTMLDialogElement>("dialog");
 const details =
   document.querySelectorAll<HTMLTemplateElement>(".project-detail");
@@ -33,14 +33,58 @@ function showMedia(project: number) {
           "A searchable list of challenges and learning notes",
           "Activity calendar and coding session totals",
         ];
-  function pick(i: number) {
-    const node = document.createElement("img");
+  viewer.classList.add("gallery");
+  viewer.style.setProperty(
+    "--ratio",
+    travel ? "1440/980" : dvld ? "1388/1079" : "1440/1000",
+  );
+  const shots = names.map((_, i) => {
+    const node = new Image();
     node.alt = alts[i];
     node.src = `./${folder}/${i + 1}.png`;
-    viewer.replaceChildren(node);
+    return node;
+  });
+  let latest = -1;
+  async function pick(i: number) {
+    if (i === latest) return;
+    latest = i;
     Array.from(opts.children).forEach((b, j) =>
       b.setAttribute("aria-pressed", String(i === j)),
     );
+    const node = shots[i];
+    try {
+      await node.decode();
+    } catch {
+      if (!node.naturalWidth) {
+        if (latest === i) {
+          latest = shots.indexOf(viewer.lastElementChild as HTMLImageElement);
+          Array.from(opts.children).forEach((b, j) =>
+            b.setAttribute("aria-pressed", String(latest === j)),
+          );
+          if (!viewer.firstElementChild)
+            viewer.textContent = "Image unavailable";
+        }
+        return;
+      }
+    }
+    if (i !== latest || !viewer.isConnected) return;
+    const previous = viewer.lastElementChild;
+    if (!previous || reduce.matches || !node.animate) {
+      viewer.replaceChildren(node);
+      return;
+    }
+    if (previous === node) return;
+    previous.getAnimations().forEach((a) => a.finish());
+    previous.setAttribute("aria-hidden", "true");
+    node.removeAttribute("aria-hidden");
+    viewer.replaceChildren(previous, node);
+    const fade = node.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 180,
+      easing: "ease-out",
+    });
+    fade.onfinish = () => {
+      if (viewer.lastElementChild === node) previous.remove();
+    };
   }
   names.forEach((n, i) => {
     const b = document.createElement("button");
@@ -48,6 +92,56 @@ function showMedia(project: number) {
     b.onclick = () => pick(i);
     opts.append(b);
   });
+  const shell = document.createElement("div");
+  shell.className = "mediaRail";
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "browseSkills";
+  more.innerHTML =
+    '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+  opts.before(shell);
+  shell.append(opts, more);
+  function sync() {
+    more.hidden = opts.scrollWidth <= shell.clientWidth + 1;
+    const end = opts.scrollWidth - opts.clientWidth - opts.scrollLeft < 3;
+    opts.classList.toggle("atEnd", end);
+    more.setAttribute(
+      "aria-label",
+      end ? "Back to first image tab" : "Show more image tabs",
+    );
+  }
+  function reveal(b: Element) {
+    const r = b.getBoundingClientRect(),
+      area = opts.getBoundingClientRect();
+    if (r.left < area.left + 3 || r.right > area.right - 3)
+      opts.scrollBy({
+        left: r.left - area.left - 4,
+        behavior: reduce.matches ? "instant" : "smooth",
+      });
+  }
+  for (const btn of Array.from(opts.children)) {
+    btn.addEventListener("click", () => reveal(btn));
+    btn.addEventListener("focus", () => {
+      if (btn.matches(":focus-visible")) reveal(btn);
+    });
+  }
+  more.onclick = () => {
+    const edge = opts.getBoundingClientRect().right;
+    const next = Array.from(opts.children).find(
+      (el) => el.getBoundingClientRect().right > edge - 2,
+    );
+    if (next && !opts.classList.contains("atEnd")) reveal(next);
+    else
+      opts.scrollTo({
+        left: 0,
+        behavior: reduce.matches ? "instant" : "smooth",
+      });
+  };
+  opts.addEventListener("scroll", sync, { passive: true });
+  const observer = new ResizeObserver(sync);
+  observer.observe(shell);
+  dlg.addEventListener("close", () => observer.disconnect(), { once: true });
+  sync();
   pick(0);
 }
 export function initDialogs(stop: () => void) {
