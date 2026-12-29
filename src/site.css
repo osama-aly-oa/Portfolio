@@ -1534,12 +1534,6 @@ header {
   animation: appear 0.65s 0.25s both;
 }
 
-#magnet span {
-  transition: transform 0.35s;
-}
-#magnet:hover span {
-  transform: translateY(3px);
-}
 @keyframes lift {
   from {
     transform: translateY(110%);
@@ -1777,12 +1771,6 @@ header #siteNav a:last-child {
   ):not(:disabled):before {
   clip-path: ellipse(85% 145% at 50% 100%);
 }
-#magnet {
-  gap: 14px;
-}
-#magnet span {
-  transition: transform 0.3s;
-}
 #all,
 .bridge a:first-child {
   padding: 14px 20px;
@@ -1911,10 +1899,6 @@ footer {
   .heroBtns {
     gap: 9px;
   }
-  #magnet {
-    gap: 7px;
-  }
-
   #work .title {
     margin: 32px 0 14px;
   }
@@ -3295,16 +3279,6 @@ footer {
   }
 }
 
-@media (max-width: 800px) {
-  #stage .art.cover0:after {
-    top: 6px;
-    right: 6px;
-    width: 28px;
-    height: 28px;
-    line-height: 28px;
-    font-size: 15px;
-  }
-}
 dialog:has(.dt) {
   width: min(800px, 95%);
   padding: clamp(15px, 3vw, 30px);
@@ -3710,16 +3684,14 @@ dialog > .detailsRail span {
       width 0.2s;
   }
 }
-@media (max-width: 600px) {
-  dialog > .detailsRail span {
-    width: 3px;
-  }
-}
 dialog > .detailsRail:is(:hover, :active) span {
   width: 6px;
   background: #f6d4b7;
 }
-@media (forced-colors: active), (max-height: 100px) {
+@media (max-width: 600px),
+  (pointer: coarse) and (orientation: landscape) and (max-height: 600px),
+  (forced-colors: active),
+  (max-height: 100px) {
   dialog > .detailsRail {
     display: none;
   }
