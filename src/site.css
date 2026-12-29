@@ -786,6 +786,9 @@ nav a.active {
   min-width: 2em;
   font-variant-numeric: tabular-nums;
 }
+#experience strong[data-count] {
+  text-align: center;
+}
 #experience article {
   justify-content: initial;
 }
