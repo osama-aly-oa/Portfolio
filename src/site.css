@@ -345,6 +345,12 @@ h2 {
   .art svg {
     background: #242424;
   }
+  #stage .cover3 > svg {
+    position: absolute;
+    top: 50%;
+    height: auto;
+    translate: 0 -50%;
+  }
   .pin .row button {
     height: 40px;
     min-width: 40px;
