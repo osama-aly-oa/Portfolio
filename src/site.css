@@ -3719,3 +3719,53 @@ dialog > .detailsRail:is(:hover, :active) span {
     display: none;
   }
 }
+
+/* Keep the browser scrollbar when scripting or custom colors are unavailable. */
+#pageRail {
+  display: none;
+}
+@media (forced-colors: none) and (min-height: 101px) {
+  html:has(body > #pageRail) {
+    scrollbar-width: none;
+  }
+  html:has(body > #pageRail)::-webkit-scrollbar {
+    display: none;
+  }
+  #pageRail {
+    display: grid;
+    justify-items: center;
+    position: fixed;
+    inset: 10px 0 10px auto;
+    width: 18px;
+    z-index: 10000;
+    touch-action: none;
+    user-select: none;
+    cursor: pointer;
+  }
+  body:has(dialog[open]) #pageRail {
+    visibility: hidden;
+  }
+  #pageRail span {
+    width: 3px;
+    border-radius: 12px;
+    background: var(--gold);
+  }
+  #pageRail.light span {
+    background: #90552f;
+  }
+  @media (max-width: 800px) {
+    #pageRail {
+      width: 12px;
+    }
+  }
+  @media (hover: hover) {
+    #pageRail:hover span {
+      width: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #pageRail span {
+      transition: background-color 0.2s, width 0.2s;
+    }
+  }
+}

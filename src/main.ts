@@ -1,7 +1,9 @@
+import { initPageScrollbar } from "./pageScrollbar";
 import { q, reduce, clamp, ease } from "./dom";
 import { track } from "./experience";
 import { initSkills } from "./skills";
 import { initDialogs } from "./dialog";
+initPageScrollbar();
 initSkills();
 initDialogs(stop);
 const stage = q("#stage"),
