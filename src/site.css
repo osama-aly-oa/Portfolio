@@ -676,11 +676,6 @@ nav button[aria-pressed="false"] {
   color: #e5b993;
   margin-top: 20px;
 }
-#experience .tools:after {
-  content: "";
-  flex: 1;
-  border-top: 1px solid #ffffff18;
-}
 #experience footer {
   border-top: 1px solid var(--line);
   border-bottom: 0;
@@ -2351,9 +2346,6 @@ footer {
 #experience article:not(.active):before {
   background: #eee8de;
 }
-#experience .tools:after {
-  border-color: #35231733;
-}
 #experience #all {
   background: #201f1d;
   color: var(--cream);
@@ -2808,9 +2800,6 @@ footer {
 }
 #experience #all:before {
   background: var(--gold);
-}
-#experience .tools:after {
-  border-color: var(--line);
 }
 #experience summary:before,
 .outro .contactButton {
