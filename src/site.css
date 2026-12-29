@@ -318,13 +318,6 @@ h2 {
     padding-top: 8px;
     z-index: 2;
   }
-  .pin:after {
-    position: absolute;
-    content: "";
-    inset: 100% 0 auto;
-    height: 18px;
-    background: linear-gradient(var(--ink), transparent);
-  }
   .pin .row {
     margin: 0;
     padding: 6px 0;
@@ -415,8 +408,10 @@ h2 {
   opacity: 0.33;
   pointer-events: none;
 }
-#stage {
-  box-shadow: 0 20px 44px #0003;
+@media (width > 800px) {
+  #stage {
+    box-shadow: 0 20px 44px #0003;
+  }
 }
 .subject {
   transform: translate(var(--dx, 0px), var(--dy, 0px));
@@ -463,7 +458,11 @@ nav button[aria-pressed="false"] {
     font-size: 12px;
   }
   .pin {
-    background: linear-gradient(var(--ink), var(--ink));
+    background: radial-gradient(
+      ellipse 80vw 45vh at 50% calc(55vh - var(--bar)),
+      color-mix(in srgb, var(--light) 33%, var(--ink)),
+      var(--ink)
+    );
   }
   #halo {
     background: radial-gradient(
@@ -471,9 +470,6 @@ nav button[aria-pressed="false"] {
       var(--light),
       transparent
     );
-  }
-  .pin:after {
-    pointer-events: none;
   }
   .pin .row {
     background: linear-gradient(
