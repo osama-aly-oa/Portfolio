@@ -542,10 +542,11 @@ const counter = new IntersectionObserver(
       const start = performance.now();
       function tick(now: number) {
         let t = clamp((now - start) / 850);
-        target.textContent =
+        target.textContent = String(
           Math.round(
             Number((target as HTMLElement).dataset.count) * (1 - (1 - t) ** 3),
-          ) + "+";
+          ),
+        );
         if (t < 1) requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
