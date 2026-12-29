@@ -51,8 +51,15 @@ let current = 0,
   anim = 0;
 function measure() {
   const mobile = innerWidth <= 800 && innerHeight > 500;
+  const pin = q(".pin");
+  const headerHeight = q("header").offsetHeight;
+  // Center the sticky artwork and progress row in the space below the header.
+  pin.style.top =
+    innerWidth > 800 && innerHeight > 500
+      ? `${Math.max(headerHeight, (innerHeight + headerHeight - pin.offsetHeight) / 2)}px`
+      : "";
   const center = mobile
-    ? (62 + q(".pin").offsetHeight + innerHeight) / 2
+    ? (62 + pin.offsetHeight + innerHeight) / 2
     : innerHeight * 0.53;
   targets = [...list.children].map((a, i) =>
     i === 0
@@ -60,7 +67,7 @@ function measure() {
           0,
           scrollY +
             q("#work").getBoundingClientRect().top -
-            q("header").offsetHeight,
+            headerHeight,
         )
       : Math.min(
           document.documentElement.scrollHeight - innerHeight,
