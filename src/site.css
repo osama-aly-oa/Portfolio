@@ -2321,6 +2321,10 @@ footer {
   background: #19191a;
   pointer-events: none;
 }
+/* Keep timeline markers and the sticky sidebar beneath the transition curve. */
+#experience {
+  isolation: isolate;
+}
 #experience .layout {
   padding-top: clamp(82px, 12vh, 155px);
   padding-bottom: clamp(56px, 9vh, 108px);
