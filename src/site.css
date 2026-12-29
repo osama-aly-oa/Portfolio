@@ -330,6 +330,14 @@ h2 {
     padding: 6px 0;
     gap: 9px;
   }
+  #stage .art:after {
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    line-height: 34px;
+    font-size: 18px;
+  }
   #stage {
     max-height: 29svh;
     aspect-ratio: 1.65;
