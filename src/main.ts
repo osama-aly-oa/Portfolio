@@ -539,14 +539,13 @@ const counter = new IntersectionObserver(
       if (!isIntersecting) return;
       counter.unobserve(target);
       if (reduce.matches) return;
+      const count = (target as HTMLElement).dataset.count!;
       const start = performance.now();
       function tick(now: number) {
-        let t = clamp((now - start) / 850);
-        target.textContent = String(
-          Math.round(
-            Number((target as HTMLElement).dataset.count) * (1 - (1 - t) ** 3),
-          ),
-        );
+        const t = clamp((now - start) / 850);
+        const value = Math.round(Number(count) * (1 - (1 - t) ** 3));
+        // Reserve the second digit only while counting, with no trailing gap.
+        target.textContent = String(value).padStart(count.length, "\u2007") + "+";
         if (t < 1) requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);

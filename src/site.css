@@ -783,7 +783,6 @@ nav a.active {
   font: italic 1.55em Georgia;
   color: var(--gold);
   display: inline-block;
-  min-width: 2em;
   font-variant-numeric: tabular-nums;
 }
 #experience strong[data-count] {
