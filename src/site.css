@@ -6,11 +6,16 @@ html {
   --ink: #19191a;
   --cream: #f6f2e9;
   --line: #ffffff22;
+  scrollbar-width: thin;
   background: var(--ink);
   color: var(--cream);
   font:
     16px Arial,
     sans-serif;
+}
+::selection {
+  background-color: #e5b993;
+  color: var(--ink);
 }
 body,
 h1,
