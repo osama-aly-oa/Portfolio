@@ -2740,7 +2740,7 @@ footer {
   .outro .channels .contactButton:before {
     display: none;
   }
-  .outro .channels .contactButton:is(:hover, :focus-visible, :active) {
+  .outro #contact .channels .contactButton:is(:hover, :focus-visible, :active) {
     color: var(--gold);
   }
   .outro #send:active span {
