@@ -3715,3 +3715,31 @@ dialog > .detailsRail:is(:hover, :active) span {
     display: none;
   }
 }
+
+dialog.demoPlayer {
+  width: min(1060px, 94%);
+  padding: clamp(12px, 2vw, 24px);
+}
+.demoPlayer .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.demoPlayer h2 {
+  font-size: clamp(20px, 3vw, 32px);
+  margin: 0;
+}
+.demoPlayer video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 68dvh;
+  background: black;
+  border-radius: 10px;
+}
+.demoPlayer a:not([hidden]) {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: underline;
+}

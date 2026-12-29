@@ -145,6 +145,7 @@ function showMedia(project: number) {
   pick(0);
 }
 export function initDialogs(stop: () => void) {
+  initDemoPlayer();
   q(".split").onclick = (e) => {
     if (!(e.target instanceof Element)) return;
     const b = e.target.closest<HTMLButtonElement>("button[data-n]");
@@ -242,4 +243,67 @@ function attachDetailsScrollbar() {
     { once: true },
   );
   layout();
+}
+
+// Keep direct MP4 links available for new tabs and browsers without scripting.
+function initDemoPlayer() {
+  const player = document.createElement("dialog");
+  player.className = "demoPlayer";
+  player.setAttribute("aria-labelledby", "demoTitle");
+  player.innerHTML = `
+    <div class="row">
+      <h2 id="demoTitle"></h2>
+      <form method="dialog"><button class="close" aria-label="Close video" autofocus>×</button></form>
+    </div>
+    <video controls playsinline></video>
+    <a target="_blank" rel="noopener" hidden>Open video in a new tab</a>`;
+  document.body.append(player);
+  const video = player.querySelector("video")!;
+  const fallback = player.querySelector("a")!;
+  video.onerror = () => {
+    fallback.hidden = false;
+  };
+  player.onclose = () => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  };
+  player.onclick = (event) => {
+    if (event.target !== player) return;
+    const box = player.getBoundingClientRect();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      player.close();
+  };
+  document.addEventListener("click", (event) => {
+    if (
+      !(event.target instanceof Element) ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    const link = event.target.closest<HTMLAnchorElement>(
+      '.links a[href$=".mp4"]',
+    );
+    if (!link) return;
+    event.preventDefault();
+    const name = link
+      .closest("article,dialog")
+      ?.querySelector("h2")?.textContent;
+    player.querySelector("h2")!.textContent = name || "Project demo";
+    fallback.hidden = true;
+    fallback.href = video.src = link.href;
+    player.showModal();
+    video.play().catch(() => {
+      if (player.open) fallback.hidden = false;
+    });
+  });
 }

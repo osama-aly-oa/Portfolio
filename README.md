@@ -38,7 +38,7 @@ A clean npm install from the lockfile and production build passed with Node 24. 
 - The lossless WebP portrait matches the original PNG in all decoded pixels in Chromium. The 13 gallery assets and résumé are byte-identical to revision 52. The initial HTML, CSS, JS, portrait and favicon total about 308 kB before HTTP compression.
 - Chromium, Firefox and Playwright WebKit passed keyboard and control checks at 390 × 844 and 1440 × 900. Compared with revision 52, sampled signature timings, page dimensions, hero clipping, cover selection, transforms and active cover animation durations matched. The minimum opacity of some text was increased for contrast. Reduced motion preserves the SVG layout.
 - Local Lighthouse results are in the adjacent audits directory. Mobile performance scored 96 and desktop performance scored 100. Both scored 100 for accessibility, best practices and SEO. Hosting and device conditions affect these scores.
-- All three linked MP4 videos decoded without errors. The YouTube metadata matched the Taqyem demo. The five GitHub project URLs, profile and Wanderlust demo responded successfully. LinkedIn returned HTTP 999 to the automated request.
+- The five GitHub project URLs, profile and Wanderlust demo responded successfully. LinkedIn returned HTTP 999 to the automated request.
 
 ## Launch checklist
 
