@@ -2597,11 +2597,15 @@ footer {
   border: 0;
   font-size: clamp(22px, 2.5vw, 36px);
   color: #211f1d;
-}
-.outro #email:hover {
-  color: var(--gold);
-  text-decoration: underline;
+  text-decoration: underline transparent;
   text-underline-offset: 6px;
+  transition:
+    color 300ms ease-in-out,
+    text-decoration-color 300ms ease-in-out;
+}
+.outro #email:is(:hover, :focus-visible) {
+  color: var(--gold);
+  text-decoration-color: var(--gold);
 }
 .outro .channels {
   grid-area: 2/1;
